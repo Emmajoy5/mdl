@@ -2,8 +2,7 @@
 
 [![tests](https://github.com/Emmajoy5/mdl/actions/workflows/tests.yml/badge.svg)](https://github.com/Emmajoy5/mdl/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- After the first Zenodo release, add:
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24631696.svg)](https://doi.org/10.5281/zenodo.24631696)
 
 Version 4.7.2 · [Project page](https://emmajoy5.github.io/mdl/) ·
 [Changelog](CHANGELOG.md) · [How to cite](#how-to-cite) · [Try the demo](#public-demo)
@@ -577,9 +576,12 @@ licence notice stays with it. It comes with no warranty.
 
 If you use the Microbial Digital Library in your work, please cite it as:
 
-> Fajoyegbe, E. Microbial Digital Library: a self-hosted digital catalogue for
-> brewing and microbiology culture collections. Version 4.4.3. [Year].
-> [Link to this repository]
+> Fajoyegbe, E. (2026). Microbial Digital Library: an open, self-hosted system
+> for managing microbial culture collections (Version 4.7.2) [Computer
+> software]. Zenodo. https://doi.org/10.5281/zenodo.24631697
+
+To cite whichever version is current rather than this one, use
+10.5281/zenodo.24631696, which always resolves to the latest release.
 
 ## Feedback and contributions
 
@@ -624,9 +626,10 @@ free on Hugging Face Spaces. Never enable it where real data lives.
 
 ## How to cite
 
-Until the paper is published, cite the software release (see `CITATION.cff`;
-GitHub shows a "Cite this repository" button). Each GitHub release is archived on
-Zenodo with a DOI; see `docs/RELEASING.md`.
+Until the paper is published, cite the software release. The wording is under
+[How to cite](#how-to-cite) above, and GitHub's "Cite this repository" button
+reads it from `CITATION.cff`. Every release is archived on Zenodo with its own
+DOI; `docs/RELEASING.md` explains how that happens.
 
 ## Contributing
 

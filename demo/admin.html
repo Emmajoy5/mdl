@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin | Microbial Digital Library</title>
+<link rel="manifest" href="#" data-gone="/manifest.json">
+<link rel="icon" href="static/icon-32.png">
+<link rel="apple-touch-icon" href="static/icon-192.png">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root {
+    --bg:#ffffff; --card:#f6f8fb; --line:#dfe5ee; --text:#172033;
+    --muted:#5b6679; --accent:#0e7490; --accent-dim:#0e7490;
+    --good:#15803d; --warn:#b45309; --bad:#dc2626;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+  }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  nav { display:flex; align-items:center; gap:18px; padding:12px 24px; border-bottom:1px solid var(--line);
+        position:sticky; top:0; background:rgba(255,255,255,.92); backdrop-filter:blur(6px); z-index:10; flex-wrap:wrap; }
+  nav .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; color:var(--text); }
+  nav .brand img { height:30px; width:auto; display:block; }
+  nav .links { display:flex; gap:16px; margin-left:auto; flex-wrap:wrap; font-size:14px; }
+  nav .links a { color:var(--muted); }
+  nav .links a:hover { color:var(--text); }
+
+  main { max-width:1200px; margin:0 auto; padding:24px; }
+
+  .flash { background:#ecfdf3; border:1px solid var(--good); color:#14532d; border-radius:10px;
+           padding:10px 16px; margin:0 0 18px; font-size:14px; }
+
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:19px; margin:28px 0 10px; }
+  .muted { color:var(--muted); }
+  .small { font-size:12.5px; }
+
+  .btn { display:inline-block; background:var(--accent-dim); color:#fff; border:none; border-radius:8px;
+         padding:9px 16px; font-size:14px; cursor:pointer; text-decoration:none; }
+  .btn:hover { background:#155e75; text-decoration:none; }
+  .btn.secondary { background:transparent; border:1px solid var(--line); color:var(--text); }
+  .btn.secondary:hover { border-color:var(--accent); }
+  .btn.danger { background:transparent; border:1px solid var(--bad); color:var(--bad); }
+  .btn.danger:hover { background:rgba(220,38,38,.08); }
+  .btn.small { padding:5px 11px; font-size:12.5px; }
+
+  input, select, textarea { background:#fff; color-scheme:light; border:1px solid #cbd3e0; color:var(--text);
+                  border-radius:8px; padding:9px 12px; font-size:14px; font-family:inherit; }
+  textarea { width:100%; resize:vertical; }
+  label { display:block; font-size:12.5px; color:var(--muted); margin:0 0 4px; }
+  .field { margin-bottom:14px; }
+  .field-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+
+  .badge { font-size:11px; font-weight:600; border-radius:6px; padding:2px 8px; display:inline-block; }
+  .b-good { background:rgba(21,128,61,.12); color:var(--good); }
+  .b-warn { background:rgba(245,158,11,.18); color:var(--warn); }
+  .b-bad  { background:rgba(220,38,38,.12); color:var(--bad); }
+  .b-muted{ background:#e9edf4; color:#5b6679; }
+
+  .tag { display:inline-block; background:#e9edf4; color:#3f4a5e; border-radius:6px; padding:2px 9px; font-size:12px; margin:2px 4px 0 0; }
+
+  footer { max-width:1200px; margin:40px auto 30px; padding:0 24px; color:var(--muted); font-size:12px; }
+
+  /* Hero + tile grid (landing page) */
+  .hero { display:flex; align-items:center; gap:36px; padding:36px 0 30px; flex-wrap:wrap; }
+  .hero img.hero-logo { width:140px; height:auto; flex-shrink:0; }
+  .hero h1 { font-size:clamp(26px,4vw,38px); margin:0 0 10px; }
+  .hero p { color:var(--muted); font-size:15.5px; max-width:56ch; margin:0; }
+  .stat-row { display:flex; gap:28px; margin-top:22px; flex-wrap:wrap; }
+  .stat b { display:block; font-size:26px; color:var(--accent); }
+  .stat span { color:var(--muted); font-size:12.5px; }
+
+  .tile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:22px 0; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:block; color:var(--text); }
+  .tile:hover { border-color:var(--accent); text-decoration:none; }
+  .tile .tile-icon { font-size:26px; margin-bottom:10px; display:block; }
+  .tile h3 { margin:0 0 6px; font-size:15.5px; }
+  .tile p { margin:0; color:var(--muted); font-size:13px; }
+
+  /* On a phone the four things people do standing at the bench sit in a bar at
+     the bottom of the screen, within reach of a thumb, instead of inside a nav
+     that has to be scrolled to. The full navigation stays above, unchanged. */
+  .thumbbar { display:none; }
+  @media (max-width:640px) {
+    nav .links { width:100%; justify-content:flex-start; margin-left:0; }
+    .thumbbar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40;
+                background:var(--card); border-top:1px solid var(--line);
+                padding-bottom:env(safe-area-inset-bottom, 0px); }
+    .thumbbar a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+                  padding:9px 4px 7px; font-size:11px; color:var(--muted); text-align:center;
+                  min-width:0; }
+    .thumbbar a:hover, .thumbbar a:focus { text-decoration:none; }
+    .thumbbar a.on { color:var(--accent); }
+    .thumbbar svg { width:21px; height:21px; }
+    /* room for the bar, so nothing at the end of a page hides behind it */
+    body { padding-bottom:62px; }
+  }
+
+  /* Calendar date-picker (static/calendar-picker.js) -- every date field in
+     the app auto-enhances via input.date-input, instead of the browser's
+     own date popup (which can ignore the app theme on some platforms). */
+  .cal-field { position:relative; display:block; }
+  .cal-field input.date-input { width:100%; padding-right:32px; }
+  .cal-icon { position:absolute; right:9px; top:50%; transform:translateY(-50%);
+              pointer-events:none; font-size:13px; opacity:.75; }
+  .cal-popup { background:var(--card); border:1px solid var(--line); border-radius:10px;
+               padding:10px; box-shadow:0 10px 28px rgba(23,32,51,.18); z-index:1000;
+               width:236px; font-size:13px; }
+  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cal-label { font-weight:600; font-size:13px; }
+  .cal-nav { background:transparent; border:1px solid var(--line); color:var(--text);
+             border-radius:6px; width:26px; height:26px; cursor:pointer; font-size:15px;
+             line-height:1; padding:0; }
+  .cal-nav:hover { border-color:var(--accent); color:var(--accent); }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+  .cal-dow { text-align:center; color:var(--muted); font-size:10.5px; padding:4px 0; }
+  .cal-day { background:transparent; border:none; color:var(--text); border-radius:6px;
+             padding:6px 0; cursor:pointer; font-size:12.5px; }
+  .cal-day:hover { background:rgba(14,116,144,.12); }
+  .cal-today { box-shadow:inset 0 0 0 1px var(--accent); }
+  .cal-selected { background:var(--accent-dim); color:#fff; }
+  .cal-footer { display:flex; justify-content:space-between; margin-top:8px; padding-top:8px;
+                border-top:1px solid var(--line); }
+  .cal-link { background:transparent; border:none; color:var(--accent); cursor:pointer;
+              font-size:12px; padding:2px 4px; }
+  .cal-link:hover { text-decoration:underline; }
+</style>
+</head>
+<body><div style="background:#1f3a5f;color:#fff;padding:9px 16px;font-size:14px;text-align:center;">
+  A saved copy of a working installation, for looking around. Nothing here can be changed or saved.
+  <a href="https://github.com/Emmajoy5/mdl" style="color:#cfe3ff;">Get the software</a> to run your own.
+</div>
+
+<nav>
+  <a class="brand" href="index.html">
+    <img src="static/logo-sm.png" alt="Microbial Digital Library logo">
+    Microbial Digital Library
+  </a>
+  <div class="links">
+    
+    <a href="catalog.html">Catalog</a>
+    <a href="species/new.html">Add strain</a>
+    <a href="storage.html">Storage</a>
+    <a href="upload.html">Upload photo</a>
+    <a href="connect.html">Connect on phone</a>
+    
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Export data</span>
+    <a href="admin.html">Admin</a>
+    
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Feedback</span>
+    <a href="about.html">About</a>
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span>
+    
+    <span class="muted small">Demo Brewery Lab &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">demo</span> (admin)</span>
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Log out</span>
+    
+  </div>
+</nav>
+
+
+<div class="thumbbar" role="navigation" aria-label="Quick actions">
+  <a href="index.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+    Home</a>
+  <a href="catalog.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    Search</a>
+  <a href="species/new.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    Add</a>
+  <a href="upload.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    Photo</a>
+  <a href="storage.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
+    Storage</a>
+</div>
+
+<main>
+  
+    
+  
+  
+<h1>Admin</h1>
+<p class="muted">Manage accounts, join requests, the source-labs list and messages, and download the full
+  data export. Everyone, including regular users, can add and edit strain records and void entries.</p>
+
+<h2>Lab name</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">Shown at the top of every page and on printed labels.</p>
+  <form method="post" action="#" data-gone="/admin/lab-name" style="display:flex; gap:10px; align-items:end;">
+    <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+    <div class="field" style="margin-bottom:0;">
+      <label>Lab name</label>
+      <input type="text" name="name" value="Demo Brewery Lab" required>
+    </div>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+
+<h2 id="photo-storage">Photo storage</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">Phone photos are often 3 to 15 MB. By default, large photos are turned the
+    right way up and saved as high-quality JPEGs, at most 4096 pixels on the long side, with full colour detail.
+    A 12 megapixel photo takes about 40% of the space and a 48 megapixel one about a tenth, with no visible
+    difference; in tests the plate analysis read the same colony coverage. The phone's location data is removed.
+    Photos already stored are not changed (the server command <code>manage.py compact-photos</code> does that).</p>
+  <form method="post" action="#" data-gone="/admin/photo-storage">
+    <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+      <input type="radio" name="keep_original_photos" value="0" checked>
+      Save space (recommended)
+    </label>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+      <input type="radio" name="keep_original_photos" value="1" >
+      Keep every photo exactly as uploaded (uses more space)
+    </label>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+
+
+
+
+
+
+<h2>Join code</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">Give this code to colleagues who should have an account. They enter it
+    on the <span style="color:#9aa3ad;" title="Not in this saved copy">Ask to join</span> page and choose a login, which works once you approve
+    it under Join requests above. You can also create accounts yourself under Users below.</p>
+  <p style="font-size:1.6em; letter-spacing:.15em; font-weight:700; margin:8px 0;">CWMW-WEK5</p>
+  <form method="post" action="#" data-gone="/admin/join-code/regenerate"
+        onsubmit="return confirm('Make a new code? The current one will stop working.');">
+    <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+    <button class="btn secondary" type="submit">Make a new code</button>
+  </form>
+</div>
+
+<h2>Export</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">A full copy of the catalog, any time. Account passwords are
+    never included in either export.</p>
+  <span style="color:#9aa3ad;" title="Not in this saved copy">Download ZIP (CSVs)</span>
+  <span style="color:#9aa3ad;" title="Not in this saved copy">Download Excel profile (.xlsx)</span>
+</div>
+
+<h2>Import</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">Already have a strain list in Excel or CSV? Import it in one go
+    instead of adding strains one at a time. You'll preview everything before anything is added.</p>
+  <span style="color:#9aa3ad;" title="Not in this saved copy">Import strains from a file</span>
+</div>
+
+<h2>Custom fields</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">Track anything your lab needs beyond the standard fields, such as
+    isolation source, biosafety level, batch number, supplier lot. Each field you add appears on every
+    strain's add and edit form and on its page.</p>
+  
+  <form method="post" action="#" data-gone="/admin/fields" style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-top:12px;">
+    <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+    <div class="field" style="margin-bottom:0;"><label>Field name</label><input type="text" name="name" maxlength="60" required placeholder="e.g. Biosafety level"></div>
+    <div class="field" style="margin-bottom:0;"><label>Type</label>
+      <select name="field_type">
+        <option value="text">Text</option><option value="number">Number</option>
+        <option value="date">Date</option><option value="choice">Pick from a list</option>
+      </select></div>
+    <div class="field" style="margin-bottom:0;"><label>List options (for "pick from a list")</label>
+      <input type="text" name="choices" placeholder="BSL-1, BSL-2"></div>
+    <button class="btn" type="submit">Add field</button>
+  </form>
+</div>
+
+<h2>Users</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>Username</th><th>Full name</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      
+      <tr>
+        <td>demo</td>
+        <td>Demo user</td>
+        <td>admin</td>
+        <td>
+          <span class="badge b-good">active</span>
+          
+        </td>
+        <td>
+          <form method="post" action="#" data-gone="/admin/users/1/toggle" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+            <button class="btn secondary small" type="submit">Deactivate</button>
+          </form>
+          
+          <button class="btn secondary small" type="button" onclick="document.getElementById('reset-1').style.display='flex';">Set password</button>
+          <form id="reset-1" method="post" action="#" data-gone="/admin/users/1/reset-password"
+                style="display:none; gap:6px; margin-top:6px;">
+            <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+            <input type="password" name="password" placeholder="New password" required style="padding:5px 9px; font-size:12.5px;">
+            <button class="btn small" type="submit">Set</button>
+          </form>
+        </td>
+      </tr>
+      
+    </tbody>
+  </table>
+
+  <p class="muted small" style="margin:10px 0 0;">A reset link lets the person choose their own password, so nobody else
+    knows it. "Set password" is for when they are with you and cannot use a link.</p>
+  
+  
+
+  <h3 style="margin-top:22px; font-size:14px;">Add an account</h3>
+  <form method="post" action="#" data-gone="/admin/users" class="field-row">
+    <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+    <div class="field">
+      <label>Username</label>
+      <input type="text" name="username" required>
+    </div>
+    <div class="field">
+      <label>Full name</label>
+      <input type="text" name="full_name">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" name="password" required>
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <select name="role">
+        <option value="admin" >admin</option><option value="user" selected>user</option>
+      </select>
+    </div>
+    <div class="field" style="align-self:end;">
+      <button class="btn" type="submit">Add account</button>
+    </div>
+  </form>
+</div>
+
+<h2>Source labs</h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">The dropdown offered on "Add strain" / "Edit strain" when
+    a sample's source is Lab. This is different from your own lab's account above: it is just
+    where a physical sample came from.</p>
+  <table>
+    <thead><tr><th>Source lab name</th><th></th></tr></thead>
+    <tbody>
+      
+      <tr><td colspan="2" class="muted">No source labs added yet.</td></tr>
+      
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:22px; font-size:14px;">Add a source lab</h3>
+  <form method="post" action="#" data-gone="/admin/labs" style="display:flex; gap:10px; align-items:end;">
+    <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+    <div class="field" style="margin-bottom:0;">
+      <label>Source lab name</label>
+      <input type="text" name="name" required>
+    </div>
+    <button class="btn" type="submit">Add source lab</button>
+  </form>
+</div>
+<h2 id="messages">Messages </h2>
+<div class="card">
+  <p class="muted" style="margin-top:0;">Sent from the <span style="color:#9aa3ad;" title="Not in this saved copy">Contact page</span>.
+    Reply by email if the sender left an address.</p>
+  
+  <p class="muted" style="margin:0;">No messages yet.</p>
+  
+</div>
+
+</main>
+<footer>Microbial Digital Library. Your data is stored on the computer or server that runs this installation, not with the software's authors.
+  &middot; <a href="about.html">About</a> &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span></footer>
+<!-- Shared typeahead suggestions for any media/conditions field (plate
+     uploads, per-plate edits) -- plain <datalist>s so these stay suggestions,
+     never a restriction: any free text can still be typed. -->
+<datalist id="media-suggestions">
+  <option value="YPD agar"><option value="WLN agar"><option value="MRS agar">
+  <option value="Lin's agar"><option value="Wallerstein agar"><option value="Malt extract agar">
+  <option value="Hsu's agar"><option value="SMM agar"><option value="Nutrient agar">
+</datalist>
+<datalist id="atmosphere-suggestions">
+  <option value="aerobic"><option value="anaerobic"><option value="microaerophilic">
+  <option value="5% CO2"><option value="anaerobic jar">
+</datalist>
+<script src="static/calendar-picker.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('form').forEach(function (f) {
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+    f.querySelectorAll('input,select,textarea,button').forEach(function (el) {
+      el.disabled = true; el.title = 'This copy is for looking around; nothing can be saved.';
+    });
+  });
+});
+</script></body>
+</html>

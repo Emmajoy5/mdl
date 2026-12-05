@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saccharomyces pastorianus | Microbial Digital Library</title>
+<link rel="manifest" href="#" data-gone="/manifest.json">
+<link rel="icon" href="../../static/icon-32.png">
+<link rel="apple-touch-icon" href="../../static/icon-192.png">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root {
+    --bg:#ffffff; --card:#f6f8fb; --line:#dfe5ee; --text:#172033;
+    --muted:#5b6679; --accent:#0e7490; --accent-dim:#0e7490;
+    --good:#15803d; --warn:#b45309; --bad:#dc2626;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+  }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  nav { display:flex; align-items:center; gap:18px; padding:12px 24px; border-bottom:1px solid var(--line);
+        position:sticky; top:0; background:rgba(255,255,255,.92); backdrop-filter:blur(6px); z-index:10; flex-wrap:wrap; }
+  nav .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; color:var(--text); }
+  nav .brand img { height:30px; width:auto; display:block; }
+  nav .links { display:flex; gap:16px; margin-left:auto; flex-wrap:wrap; font-size:14px; }
+  nav .links a { color:var(--muted); }
+  nav .links a:hover { color:var(--text); }
+
+  main { max-width:1200px; margin:0 auto; padding:24px; }
+
+  .flash { background:#ecfdf3; border:1px solid var(--good); color:#14532d; border-radius:10px;
+           padding:10px 16px; margin:0 0 18px; font-size:14px; }
+
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:19px; margin:28px 0 10px; }
+  .muted { color:var(--muted); }
+  .small { font-size:12.5px; }
+
+  .btn { display:inline-block; background:var(--accent-dim); color:#fff; border:none; border-radius:8px;
+         padding:9px 16px; font-size:14px; cursor:pointer; text-decoration:none; }
+  .btn:hover { background:#155e75; text-decoration:none; }
+  .btn.secondary { background:transparent; border:1px solid var(--line); color:var(--text); }
+  .btn.secondary:hover { border-color:var(--accent); }
+  .btn.danger { background:transparent; border:1px solid var(--bad); color:var(--bad); }
+  .btn.danger:hover { background:rgba(220,38,38,.08); }
+  .btn.small { padding:5px 11px; font-size:12.5px; }
+
+  input, select, textarea { background:#fff; color-scheme:light; border:1px solid #cbd3e0; color:var(--text);
+                  border-radius:8px; padding:9px 12px; font-size:14px; font-family:inherit; }
+  textarea { width:100%; resize:vertical; }
+  label { display:block; font-size:12.5px; color:var(--muted); margin:0 0 4px; }
+  .field { margin-bottom:14px; }
+  .field-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+
+  .badge { font-size:11px; font-weight:600; border-radius:6px; padding:2px 8px; display:inline-block; }
+  .b-good { background:rgba(21,128,61,.12); color:var(--good); }
+  .b-warn { background:rgba(245,158,11,.18); color:var(--warn); }
+  .b-bad  { background:rgba(220,38,38,.12); color:var(--bad); }
+  .b-muted{ background:#e9edf4; color:#5b6679; }
+
+  .tag { display:inline-block; background:#e9edf4; color:#3f4a5e; border-radius:6px; padding:2px 9px; font-size:12px; margin:2px 4px 0 0; }
+
+  footer { max-width:1200px; margin:40px auto 30px; padding:0 24px; color:var(--muted); font-size:12px; }
+
+  /* Hero + tile grid (landing page) */
+  .hero { display:flex; align-items:center; gap:36px; padding:36px 0 30px; flex-wrap:wrap; }
+  .hero img.hero-logo { width:140px; height:auto; flex-shrink:0; }
+  .hero h1 { font-size:clamp(26px,4vw,38px); margin:0 0 10px; }
+  .hero p { color:var(--muted); font-size:15.5px; max-width:56ch; margin:0; }
+  .stat-row { display:flex; gap:28px; margin-top:22px; flex-wrap:wrap; }
+  .stat b { display:block; font-size:26px; color:var(--accent); }
+  .stat span { color:var(--muted); font-size:12.5px; }
+
+  .tile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:22px 0; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:block; color:var(--text); }
+  .tile:hover { border-color:var(--accent); text-decoration:none; }
+  .tile .tile-icon { font-size:26px; margin-bottom:10px; display:block; }
+  .tile h3 { margin:0 0 6px; font-size:15.5px; }
+  .tile p { margin:0; color:var(--muted); font-size:13px; }
+
+  /* On a phone the four things people do standing at the bench sit in a bar at
+     the bottom of the screen, within reach of a thumb, instead of inside a nav
+     that has to be scrolled to. The full navigation stays above, unchanged. */
+  .thumbbar { display:none; }
+  @media (max-width:640px) {
+    nav .links { width:100%; justify-content:flex-start; margin-left:0; }
+    .thumbbar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40;
+                background:var(--card); border-top:1px solid var(--line);
+                padding-bottom:env(safe-area-inset-bottom, 0px); }
+    .thumbbar a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+                  padding:9px 4px 7px; font-size:11px; color:var(--muted); text-align:center;
+                  min-width:0; }
+    .thumbbar a:hover, .thumbbar a:focus { text-decoration:none; }
+    .thumbbar a.on { color:var(--accent); }
+    .thumbbar svg { width:21px; height:21px; }
+    /* room for the bar, so nothing at the end of a page hides behind it */
+    body { padding-bottom:62px; }
+  }
+
+  /* Calendar date-picker (static/calendar-picker.js) -- every date field in
+     the app auto-enhances via input.date-input, instead of the browser's
+     own date popup (which can ignore the app theme on some platforms). */
+  .cal-field { position:relative; display:block; }
+  .cal-field input.date-input { width:100%; padding-right:32px; }
+  .cal-icon { position:absolute; right:9px; top:50%; transform:translateY(-50%);
+              pointer-events:none; font-size:13px; opacity:.75; }
+  .cal-popup { background:var(--card); border:1px solid var(--line); border-radius:10px;
+               padding:10px; box-shadow:0 10px 28px rgba(23,32,51,.18); z-index:1000;
+               width:236px; font-size:13px; }
+  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cal-label { font-weight:600; font-size:13px; }
+  .cal-nav { background:transparent; border:1px solid var(--line); color:var(--text);
+             border-radius:6px; width:26px; height:26px; cursor:pointer; font-size:15px;
+             line-height:1; padding:0; }
+  .cal-nav:hover { border-color:var(--accent); color:var(--accent); }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+  .cal-dow { text-align:center; color:var(--muted); font-size:10.5px; padding:4px 0; }
+  .cal-day { background:transparent; border:none; color:var(--text); border-radius:6px;
+             padding:6px 0; cursor:pointer; font-size:12.5px; }
+  .cal-day:hover { background:rgba(14,116,144,.12); }
+  .cal-today { box-shadow:inset 0 0 0 1px var(--accent); }
+  .cal-selected { background:var(--accent-dim); color:#fff; }
+  .cal-footer { display:flex; justify-content:space-between; margin-top:8px; padding-top:8px;
+                border-top:1px solid var(--line); }
+  .cal-link { background:transparent; border:none; color:var(--accent); cursor:pointer;
+              font-size:12px; padding:2px 4px; }
+  .cal-link:hover { text-decoration:underline; }
+</style>
+</head>
+<body><div style="background:#1f3a5f;color:#fff;padding:9px 16px;font-size:14px;text-align:center;">
+  A saved copy of a working installation, for looking around. Nothing here can be changed or saved.
+  <a href="https://github.com/Emmajoy5/mdl" style="color:#cfe3ff;">Get the software</a> to run your own.
+</div>
+
+<nav>
+  <a class="brand" href="../../index.html">
+    <img src="../../static/logo-sm.png" alt="Microbial Digital Library logo">
+    Microbial Digital Library
+  </a>
+  <div class="links">
+    
+    <a href="../../catalog.html">Catalog</a>
+    <a href="../../species/new.html">Add strain</a>
+    <a href="../../storage.html">Storage</a>
+    <a href="../../upload.html">Upload photo</a>
+    <a href="../../connect.html">Connect on phone</a>
+    
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Export data</span>
+    <a href="../../admin.html">Admin</a>
+    
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Feedback</span>
+    <a href="../../about.html">About</a>
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span>
+    
+    <span class="muted small">Demo Brewery Lab &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">demo</span> (admin)</span>
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Log out</span>
+    
+  </div>
+</nav>
+
+
+<div class="thumbbar" role="navigation" aria-label="Quick actions">
+  <a href="../../index.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+    Home</a>
+  <a href="../../catalog.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    Search</a>
+  <a href="../../species/new.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    Add</a>
+  <a href="../../upload.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    Photo</a>
+  <a href="../../storage.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
+    Storage</a>
+</div>
+
+<main>
+  
+    
+  
+  
+<script type="module" src="../../static/vendor/model-viewer.min.js"></script>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+  <div>
+    <p class="small muted" style="margin:0;">MDL-SACPAS-002
+      <span class="badge b-muted">library</span>
+    </p>
+    <h1>Saccharomyces pastorianus</h1>
+    <p class="muted">Saccharomyces pastorianus
+       &middot; NCBI txid 27292</p>
+    
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Edit</span>
+    <a class="btn secondary" href="../../labels/print.html" target="_blank">Print label</a>
+    <form method="post" action="#" data-gone="/species/MDL-SACPAS-002/generate" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+      <button class="btn" type="submit">Generate 3D model</button>
+    </form>
+    
+    <details style="display:inline-block;">
+      <summary class="btn danger" style="list-style:none;">Delete</summary>
+      <form method="post" action="#" data-gone="/species/MDL-SACPAS-002/delete"
+            onsubmit="return confirm('Delete this strain? A full copy of its record is kept in the audit log.');"
+            style="margin-top:8px;display:flex;gap:6px;">
+        <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+        <input type="text" name="reason" required placeholder="Reason (required)">
+        <button class="btn small danger" type="submit">Delete strain</button>
+      </form>
+    </details>
+    
+  </div>
+</div>
+
+<p>Lager / bottom-fermenting yeast (hybrid of S. cerevisiae x S. eubayanus).</p>
+
+
+
+<div class="card" style="margin-bottom:16px;">
+  <div class="field-row">
+    <div><label>Storage</label><a href="../../storage.html">Freezer 1 / Rack A / Box 1 / A2</a></div>
+    <div><label>Format</label>Glycerol stock</div>
+    <div><label>Storage temp</label>-80 &deg;C</div>
+    <div><label>Date stored</label>2026-10-14</div>
+    
+  </div>
+</div>
+
+
+<!-- Viability monitoring -->
+<h2>Viability monitoring</h2>
+<div class="card">
+  <div class="field-row">
+    <div>
+      <label>Category</label>
+      <span class="badge b-good">stable</span>
+      
+    </div>
+    
+  </div>
+  
+
+  
+</div>
+
+<!-- Gram stain -->
+<h2>Gram stain</h2>
+<div class="card">
+  <div class="field-row">
+    <div><label>Current result</label>
+      <span class="badge b-muted">not done</span>
+      
+    </div>
+  </div>
+  <button type="button" class="btn small" id="gram-photo-btn" style="margin-top:10px;">Add a Gram stain photo</button>
+
+  <details style="margin-top:14px;" id="gram-log">
+    <summary style="cursor:pointer;color:var(--accent);">Log a Gram stain, with a photo if you have one</summary>
+    <form method="post" action="#" data-gone="/species/MDL-SACPAS-002/gram-stain"
+          enctype="multipart/form-data" style="margin-top:12px;">
+      <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+      <div class="field">
+        <label for="gram-photo">Gram stain photo (micrograph)</label>
+        <input type="file" name="image" id="gram-photo" accept="image/*">
+        <p class="small muted" style="margin:4px 0 0;">Optional. On a phone you can take the picture straight away. A photo can be saved without a result.</p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Result</label>
+          <select name="result">
+            <option value="">Select</option>
+            <option value="positive">positive</option><option value="negative">negative</option><option value="variable">variable</option><option value="not_done">not_done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gram_cell_shape">Cell shape seen</label>
+          <select name="cell_shape" id="gram_cell_shape" class="shape-pick" data-arr="gram_cell_arrangement" data-auto="">
+            <option value="">Not recorded</option>
+            <option value="coccus">Coccus (round)</option><option value="rod">Rod (bacillus)</option><option value="coccobacillus">Coccobacillus (short rod)</option><option value="curved_rod">Curved rod (vibrio)</option><option value="spiral">Spiral (spirillum)</option><option value="ellipsoid">Yeast (oval)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gram_cell_arrangement">Arrangement seen</label>
+          <select name="cell_arrangement" id="gram_cell_arrangement">
+            <option value="">Not recorded</option>
+            
+            <option value="single" data-kinds="coccus rod coccobacillus curved_rod spiral ellipsoid ">Single cells</option>
+            
+            <option value="pair" data-kinds="coccus rod coccobacillus curved_rod ">Pairs (diplo-)</option>
+            
+            <option value="chain" data-kinds="coccus rod coccobacillus ">Chains (strepto-)</option>
+            
+            <option value="tetrad" data-kinds="coccus ">Tetrads (groups of four)</option>
+            
+            <option value="cluster" data-kinds="coccus ">Clusters (staphylo-)</option>
+            
+            <option value="packet" data-kinds="coccus ">Packets of eight (sarcinae)</option>
+            
+            <option value="palisade" data-kinds="rod ">Palisades (side by side)</option>
+            
+            <option value="budding" data-kinds="ellipsoid ">Budding</option>
+            
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Stain date</label>
+          <input type="text" class="date-input" name="stain_date" value="2026-12-03">
+        </div>
+        <div class="field">
+          <label>Time</label>
+          <input type="time" name="stain_time">
+        </div>
+        <div class="field">
+          <label>Stained by</label>
+          <input type="text" name="stained_by" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label>Magnification</label>
+          <input type="text" name="magnification" placeholder="e.g. 1000x oil immersion">
+        </div>
+      </div>
+      <p class="small muted" style="margin:-4px 0 10px;">The 3D cell model is drawn as budding yeast cells now. Record what you see, and the model follows the latest Gram stain.</p>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea name="notes" rows="2" style="width:100%;"></textarea>
+      </div>
+      <button class="btn" type="submit">Save Gram stain</button>
+    </form>
+  </details>
+  <script>
+  (function () {
+    var btn = document.getElementById('gram-photo-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var d = document.getElementById('gram-log');
+      d.open = true;
+      d.scrollIntoView({behavior: 'smooth', block: 'start'});
+      var input = document.getElementById('gram-photo');
+      if (input) input.click();
+    });
+  })();
+  </script>
+
+  
+  <p class="muted small" style="margin-top:10px;">No Gram stain recorded yet.</p>
+  
+</div>
+
+<!-- Accessions / tags / brewing relevance -->
+<div class="field-row">
+  <div class="card">
+    <h2 style="margin-top:0;">Accessions</h2>
+    
+      
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
+          <span>NCYC 679</span>
+          <form method="post" action="#" data-gone="/species/MDL-SACPAS-002/accession/3/delete">
+            <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+            <button class="btn small secondary" type="submit">Remove</button>
+          </form>
+        </div>
+      
+    
+    
+      <div style="margin-top:10px;"><span class="tag">bottom-fermenting</span><span class="tag">cold</span><span class="tag">fermentation</span><span class="tag">lager</span></div>
+    
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Brewing relevance</h2>
+    
+      <table>
+        <tr><td>Role</td><td>fermentation</td></tr>
+        <tr><td>Attenuation</td><td>68.0 to 80.0%</td></tr>
+        <tr><td>Temp range</td><td>8-14 °C</td></tr>
+        <tr><td>Flavor compounds</td><td>clean profile, low esters, sulfur (H2S) in some strains</td></tr>
+        <tr><td>Off-flavor potential</td><td>diacetyl if diacetyl rest skipped</td></tr>
+        <tr><td>Spoilage risk</td><td>
+          
+          <span class="badge b-muted">none</span>
+        </td></tr>
+      </table>
+    
+  </div>
+</div>
+
+<!-- 3D models -->
+<h2>3D models</h2>
+<div class="card" id="cell-shape" style="margin-bottom:14px;">
+  <p style="margin:0;"><strong>Cell model:</strong> Budding yeast cells
+    <span class="small muted">(typical for this species)</span></p>
+  
+  <details style="margin-top:10px;" >
+    <summary style="cursor:pointer;color:var(--accent);">Change the cell shape or arrangement</summary>
+    <form method="post" action="#" data-gone="/species/MDL-SACPAS-002/cell-shape" style="margin-top:10px;">
+      <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+      <div class="field-row">
+        <div class="field">
+          <label for="cell_shape">Shape</label>
+          <select name="cell_shape" id="cell_shape" class="shape-pick" data-arr="cell_arrangement" data-auto="ellipsoid">
+            <option value="">Automatic</option>
+            
+            <option value="coccus" >Coccus (round)</option>
+            
+            <option value="rod" >Rod (bacillus)</option>
+            
+            <option value="coccobacillus" >Coccobacillus (short rod)</option>
+            
+            <option value="curved_rod" >Curved rod (vibrio)</option>
+            
+            <option value="spiral" >Spiral (spirillum)</option>
+            
+            <option value="ellipsoid" >Yeast (oval)</option>
+            
+          </select>
+        </div>
+        <div class="field">
+          <label for="cell_arrangement">Arrangement</label>
+          <select name="cell_arrangement" id="cell_arrangement">
+            <option value="">Automatic</option>
+            
+            <option value="single" data-kinds="coccus rod coccobacillus curved_rod spiral ellipsoid "
+                    >Single cells</option>
+            
+            <option value="pair" data-kinds="coccus rod coccobacillus curved_rod "
+                    >Pairs (diplo-)</option>
+            
+            <option value="chain" data-kinds="coccus rod coccobacillus "
+                    >Chains (strepto-)</option>
+            
+            <option value="tetrad" data-kinds="coccus "
+                    >Tetrads (groups of four)</option>
+            
+            <option value="cluster" data-kinds="coccus "
+                    >Clusters (staphylo-)</option>
+            
+            <option value="packet" data-kinds="coccus "
+                    >Packets of eight (sarcinae)</option>
+            
+            <option value="palisade" data-kinds="rod "
+                    >Palisades (side by side)</option>
+            
+            <option value="budding" data-kinds="ellipsoid "
+                    >Budding</option>
+            
+          </select>
+        </div>
+      </div>
+      <button class="btn" type="submit">Save and rebuild the cell model</button>
+      <p class="small muted" style="margin:8px 0 0;">Automatic follows the latest Gram stain that has a cell shape, then the morphology notes (for example "cocci in clusters"), then the species, then the genus. A correction here lasts until the next Gram stain with a shape. The model is an illustration, not a measurement.</p>
+    </form>
+  </details>
+  <script>
+  // Only offer arrangements that go with the chosen shape (both shape forms).
+  document.querySelectorAll('select.shape-pick').forEach(function (shape) {
+    var arr = document.getElementById(shape.getAttribute('data-arr'));
+    if (!arr) return;
+    function sync() {
+      var kind = shape.value || shape.getAttribute('data-auto');
+      Array.prototype.forEach.call(arr.options, function (o) {
+        if (!o.value) return;
+        var ok = !!kind && (' ' + o.getAttribute('data-kinds')).indexOf(' ' + kind + ' ') !== -1;
+        o.disabled = !ok;
+        o.hidden = !ok;
+        if (!ok && o.selected) arr.value = '';
+      });
+    }
+    shape.addEventListener('change', sync);
+    sync();
+  });
+  </script>
+</div>
+
+<div class="card muted">No 3D models yet. Click "Generate 3D model" above, or upload a plate photo for a real photo-driven relief.</div>
+
+
+<!-- Plate images -->
+<h2>Plate images</h2>
+<span style="color:#9aa3ad;" title="Not in this saved copy">Upload a plate photo</span>
+
+<p class="muted">No plate images uploaded yet.</p>
+
+
+
+
+
+
+</main>
+<footer>Microbial Digital Library. Your data is stored on the computer or server that runs this installation, not with the software's authors.
+  &middot; <a href="../../about.html">About</a> &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span></footer>
+<!-- Shared typeahead suggestions for any media/conditions field (plate
+     uploads, per-plate edits) -- plain <datalist>s so these stay suggestions,
+     never a restriction: any free text can still be typed. -->
+<datalist id="media-suggestions">
+  <option value="YPD agar"><option value="WLN agar"><option value="MRS agar">
+  <option value="Lin's agar"><option value="Wallerstein agar"><option value="Malt extract agar">
+  <option value="Hsu's agar"><option value="SMM agar"><option value="Nutrient agar">
+</datalist>
+<datalist id="atmosphere-suggestions">
+  <option value="aerobic"><option value="anaerobic"><option value="microaerophilic">
+  <option value="5% CO2"><option value="anaerobic jar">
+</datalist>
+<script src="../../static/calendar-picker.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('form').forEach(function (f) {
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+    f.querySelectorAll('input,select,textarea,button').forEach(function (el) {
+      el.disabled = true; el.title = 'This copy is for looking around; nothing can be saved.';
+    });
+  });
+});
+</script></body>
+</html>

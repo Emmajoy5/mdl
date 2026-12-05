@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add strain | Microbial Digital Library</title>
+<link rel="manifest" href="#" data-gone="/manifest.json">
+<link rel="icon" href="../static/icon-32.png">
+<link rel="apple-touch-icon" href="../static/icon-192.png">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root {
+    --bg:#ffffff; --card:#f6f8fb; --line:#dfe5ee; --text:#172033;
+    --muted:#5b6679; --accent:#0e7490; --accent-dim:#0e7490;
+    --good:#15803d; --warn:#b45309; --bad:#dc2626;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+  }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  nav { display:flex; align-items:center; gap:18px; padding:12px 24px; border-bottom:1px solid var(--line);
+        position:sticky; top:0; background:rgba(255,255,255,.92); backdrop-filter:blur(6px); z-index:10; flex-wrap:wrap; }
+  nav .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; color:var(--text); }
+  nav .brand img { height:30px; width:auto; display:block; }
+  nav .links { display:flex; gap:16px; margin-left:auto; flex-wrap:wrap; font-size:14px; }
+  nav .links a { color:var(--muted); }
+  nav .links a:hover { color:var(--text); }
+
+  main { max-width:1200px; margin:0 auto; padding:24px; }
+
+  .flash { background:#ecfdf3; border:1px solid var(--good); color:#14532d; border-radius:10px;
+           padding:10px 16px; margin:0 0 18px; font-size:14px; }
+
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:19px; margin:28px 0 10px; }
+  .muted { color:var(--muted); }
+  .small { font-size:12.5px; }
+
+  .btn { display:inline-block; background:var(--accent-dim); color:#fff; border:none; border-radius:8px;
+         padding:9px 16px; font-size:14px; cursor:pointer; text-decoration:none; }
+  .btn:hover { background:#155e75; text-decoration:none; }
+  .btn.secondary { background:transparent; border:1px solid var(--line); color:var(--text); }
+  .btn.secondary:hover { border-color:var(--accent); }
+  .btn.danger { background:transparent; border:1px solid var(--bad); color:var(--bad); }
+  .btn.danger:hover { background:rgba(220,38,38,.08); }
+  .btn.small { padding:5px 11px; font-size:12.5px; }
+
+  input, select, textarea { background:#fff; color-scheme:light; border:1px solid #cbd3e0; color:var(--text);
+                  border-radius:8px; padding:9px 12px; font-size:14px; font-family:inherit; }
+  textarea { width:100%; resize:vertical; }
+  label { display:block; font-size:12.5px; color:var(--muted); margin:0 0 4px; }
+  .field { margin-bottom:14px; }
+  .field-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+
+  .badge { font-size:11px; font-weight:600; border-radius:6px; padding:2px 8px; display:inline-block; }
+  .b-good { background:rgba(21,128,61,.12); color:var(--good); }
+  .b-warn { background:rgba(245,158,11,.18); color:var(--warn); }
+  .b-bad  { background:rgba(220,38,38,.12); color:var(--bad); }
+  .b-muted{ background:#e9edf4; color:#5b6679; }
+
+  .tag { display:inline-block; background:#e9edf4; color:#3f4a5e; border-radius:6px; padding:2px 9px; font-size:12px; margin:2px 4px 0 0; }
+
+  footer { max-width:1200px; margin:40px auto 30px; padding:0 24px; color:var(--muted); font-size:12px; }
+
+  /* Hero + tile grid (landing page) */
+  .hero { display:flex; align-items:center; gap:36px; padding:36px 0 30px; flex-wrap:wrap; }
+  .hero img.hero-logo { width:140px; height:auto; flex-shrink:0; }
+  .hero h1 { font-size:clamp(26px,4vw,38px); margin:0 0 10px; }
+  .hero p { color:var(--muted); font-size:15.5px; max-width:56ch; margin:0; }
+  .stat-row { display:flex; gap:28px; margin-top:22px; flex-wrap:wrap; }
+  .stat b { display:block; font-size:26px; color:var(--accent); }
+  .stat span { color:var(--muted); font-size:12.5px; }
+
+  .tile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:22px 0; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:block; color:var(--text); }
+  .tile:hover { border-color:var(--accent); text-decoration:none; }
+  .tile .tile-icon { font-size:26px; margin-bottom:10px; display:block; }
+  .tile h3 { margin:0 0 6px; font-size:15.5px; }
+  .tile p { margin:0; color:var(--muted); font-size:13px; }
+
+  /* On a phone the four things people do standing at the bench sit in a bar at
+     the bottom of the screen, within reach of a thumb, instead of inside a nav
+     that has to be scrolled to. The full navigation stays above, unchanged. */
+  .thumbbar { display:none; }
+  @media (max-width:640px) {
+    nav .links { width:100%; justify-content:flex-start; margin-left:0; }
+    .thumbbar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40;
+                background:var(--card); border-top:1px solid var(--line);
+                padding-bottom:env(safe-area-inset-bottom, 0px); }
+    .thumbbar a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+                  padding:9px 4px 7px; font-size:11px; color:var(--muted); text-align:center;
+                  min-width:0; }
+    .thumbbar a:hover, .thumbbar a:focus { text-decoration:none; }
+    .thumbbar a.on { color:var(--accent); }
+    .thumbbar svg { width:21px; height:21px; }
+    /* room for the bar, so nothing at the end of a page hides behind it */
+    body { padding-bottom:62px; }
+  }
+
+  /* Calendar date-picker (static/calendar-picker.js) -- every date field in
+     the app auto-enhances via input.date-input, instead of the browser's
+     own date popup (which can ignore the app theme on some platforms). */
+  .cal-field { position:relative; display:block; }
+  .cal-field input.date-input { width:100%; padding-right:32px; }
+  .cal-icon { position:absolute; right:9px; top:50%; transform:translateY(-50%);
+              pointer-events:none; font-size:13px; opacity:.75; }
+  .cal-popup { background:var(--card); border:1px solid var(--line); border-radius:10px;
+               padding:10px; box-shadow:0 10px 28px rgba(23,32,51,.18); z-index:1000;
+               width:236px; font-size:13px; }
+  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cal-label { font-weight:600; font-size:13px; }
+  .cal-nav { background:transparent; border:1px solid var(--line); color:var(--text);
+             border-radius:6px; width:26px; height:26px; cursor:pointer; font-size:15px;
+             line-height:1; padding:0; }
+  .cal-nav:hover { border-color:var(--accent); color:var(--accent); }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+  .cal-dow { text-align:center; color:var(--muted); font-size:10.5px; padding:4px 0; }
+  .cal-day { background:transparent; border:none; color:var(--text); border-radius:6px;
+             padding:6px 0; cursor:pointer; font-size:12.5px; }
+  .cal-day:hover { background:rgba(14,116,144,.12); }
+  .cal-today { box-shadow:inset 0 0 0 1px var(--accent); }
+  .cal-selected { background:var(--accent-dim); color:#fff; }
+  .cal-footer { display:flex; justify-content:space-between; margin-top:8px; padding-top:8px;
+                border-top:1px solid var(--line); }
+  .cal-link { background:transparent; border:none; color:var(--accent); cursor:pointer;
+              font-size:12px; padding:2px 4px; }
+  .cal-link:hover { text-decoration:underline; }
+</style>
+</head>
+<body><div style="background:#1f3a5f;color:#fff;padding:9px 16px;font-size:14px;text-align:center;">
+  A saved copy of a working installation, for looking around. Nothing here can be changed or saved.
+  <a href="https://github.com/Emmajoy5/mdl" style="color:#cfe3ff;">Get the software</a> to run your own.
+</div>
+
+<nav>
+  <a class="brand" href="../index.html">
+    <img src="../static/logo-sm.png" alt="Microbial Digital Library logo">
+    Microbial Digital Library
+  </a>
+  <div class="links">
+    
+    <a href="../catalog.html">Catalog</a>
+    <a href="new.html">Add strain</a>
+    <a href="../storage.html">Storage</a>
+    <a href="../upload.html">Upload photo</a>
+    <a href="../connect.html">Connect on phone</a>
+    
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Export data</span>
+    <a href="../admin.html">Admin</a>
+    
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Feedback</span>
+    <a href="../about.html">About</a>
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span>
+    
+    <span class="muted small">Demo Brewery Lab &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">demo</span> (admin)</span>
+    <span style="color:#9aa3ad;" title="Not in this saved copy">Log out</span>
+    
+  </div>
+</nav>
+
+
+<div class="thumbbar" role="navigation" aria-label="Quick actions">
+  <a href="../index.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+    Home</a>
+  <a href="../catalog.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    Search</a>
+  <a href="new.html" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    Add</a>
+  <a href="../upload.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    Photo</a>
+  <a href="../storage.html" class="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
+    Storage</a>
+</div>
+
+<main>
+  
+    
+  
+  
+<h1>Add a strain</h1>
+<form method="post" class="card" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="3382620f1505f067eb5484bc80d2ad827085d7d8526757838998206b3aa5d495">
+  <h2 style="margin-top:0;">Taxonomy</h2>
+  <div class="field-row">
+    <div class="field"><label>Genus *</label><input type="text" name="genus" required></div>
+    <div class="field"><label>Species *</label><input type="text" name="species" required placeholder="e.g. cerevisiae, or spp."></div>
+    <div class="field"><label>Strain</label><input type="text" name="strain"></div>
+    <div class="field"><label>NCBI taxonomy ID</label><input type="text" name="ncbi"></div>
+  </div>
+  <div class="field"><label>Full display name (optional, defaults to Genus species)</label><input type="text" name="full_name" style="width:100%;"></div>
+
+  <h2>Collection</h2>
+  <div class="field-row">
+    <div class="field">
+      <label>Collection type</label>
+      <select name="collection_type">
+        <option value="library" selected>library</option><option value="validation" >validation</option><option value="reference" >reference</option><option value="other" >other</option>
+      </select>
+    </div>
+    <div class="field"><label>Added by</label><input type="text" name="added_by" placeholder="Your name"></div>
+    <div class="field">
+      <label>Gram stain</label>
+      <select name="gram_stain">
+        <option value="">Select</option>
+        <option value="positive">positive</option><option value="negative">negative</option><option value="variable">variable</option><option value="not_done">not_done</option>
+      </select>
+    </div>
+    <div class="field"><label>Micrograph (optional)</label><input type="file" name="gram_image" accept="image/*"></div>
+    <div class="field"><label>Stain date</label><input type="text" class="date-input" name="gram_stain_date" value="2026-12-03"></div>
+    <div class="field"><label>Stain time</label><input type="time" name="gram_stain_time"></div>
+  </div>
+  <div class="field"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+  <div class="field"><label>Tags (comma-separated)</label><input type="text" name="tags" style="width:100%;"></div>
+
+  <h2>Sample source</h2>
+  <div class="field-row">
+    <div class="field">
+      <label>Source</label>
+      <select name="sample_source_type" id="sample_source_type" onchange="toggleSampleSource()">
+        <option value="">Select</option>
+        <option value="lab">Source lab</option><option value="online">Online reference database</option>
+      </select>
+    </div>
+    <div class="field" id="sample_source_lab_field" style="display:none;">
+      <label>Source lab</label>
+      <select name="sample_source_lab_id">
+        <option value="">Select a source lab</option>
+        
+      </select>
+      <p class="muted small" style="margin:4px 0 0;">Not in the list? An admin can add it under Admin &rarr; Source labs.</p>
+    </div>
+    <div class="field" id="sample_source_ref_field" style="display:none;">
+      <label>Online reference database</label>
+      <input type="text" name="sample_source_ref" placeholder="e.g. NCBI, a published strain collection">
+    </div>
+  </div>
+
+  <h2>Accession (optional)</h2>
+  <div class="field-row">
+    <div class="field"><label>Culture collection</label><input type="text" name="collection" placeholder="e.g. NCYC, ATCC"></div>
+    <div class="field"><label>Accession number</label><input type="text" name="accession"></div>
+  </div>
+
+  <h2>Storage location *</h2>
+  <p class="muted small" style="margin-top:0;">Required, so this isolate can be found again. Freezer or fridge and box are needed; the rest helps you find the exact tube.</p>
+  <div class="field-row">
+    <div class="field"><label>Freezer / fridge *</label><input type="text" name="storage_freezer" required placeholder="e.g. Freezer 2"></div>
+    <div class="field"><label>Rack / shelf</label><input type="text" name="storage_rack" placeholder="e.g. Rack 1"></div>
+    <div class="field"><label>Box *</label><input type="text" name="storage_box" required placeholder="e.g. Box 4"></div>
+    <div class="field"><label>Position in box</label><input type="text" name="storage_position" placeholder="e.g. A3"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Format</label><input type="text" name="storage_format" placeholder="Glycerol stock / slant / lyophilized"></div>
+    <div class="field"><label>Storage temp &deg;C</label><input type="text" name="storage_temp_c" placeholder="e.g. -80"></div>
+    <div class="field"><label>Date stored</label><input type="text" class="date-input" name="date_stored" value="2026-12-03"></div>
+    <div class="field"><label>Other location notes</label><input type="text" name="storage_location" placeholder="Anything that doesn't fit above"></div>
+  </div>
+
+  
+
+
+  <h2>Viability monitoring</h2>
+  <div class="field-row">
+    <div class="field">
+      <label>Category</label>
+      <select name="viability_category">
+        <option value="periodic" >periodic</option><option value="stable" >stable</option><option value="longTerm" >longTerm</option><option value="unknown" selected>unknown</option>
+      </select>
+    </div>
+    <div class="field"><label>Revival interval (days, if periodic)</label><input type="number" name="revival_interval_days" min="1"></div>
+    <div class="field"><label>Last revival before this app (optional)</label><input type="text" class="date-input" name="revival_baseline_date" placeholder="YYYY-MM-DD">
+      <div class="small muted">If left blank, a periodic strain's first due date counts from the date stored.</div></div>
+  </div>
+
+  <h2>Brewing relevance</h2>
+  <div class="field-row">
+    <div class="field">
+      <label>Role</label>
+      <select name="role">
+        <option value="">Select</option>
+        <option value="fermentation">fermentation</option><option value="souring">souring</option><option value="spoilage">spoilage</option><option value="conditioning">conditioning</option><option value="flavor">flavor</option><option value="other">other</option>
+      </select>
+    </div>
+    <div class="field"><label>Spoilage risk</label>
+      <select name="risk">
+        <option value="">Select</option>
+        <option value="none">none</option><option value="low">low</option>
+        <option value="medium">medium</option><option value="high">high</option>
+      </select>
+    </div>
+    <div class="field"><label>Attenuation min %</label><input type="text" name="att_min"></div>
+    <div class="field"><label>Attenuation max %</label><input type="text" name="att_max"></div>
+    <div class="field"><label>Temp range °C</label><input type="text" name="temp" placeholder="e.g. 18-24"></div>
+  </div>
+  <div class="field"><label>Flavor compounds</label><input type="text" name="flavor" style="width:100%;"></div>
+  <div class="field"><label>Off-flavor potential</label><input type="text" name="off_flavor" style="width:100%;"></div>
+  <div class="field"><label>Application notes</label><textarea name="application" rows="2"></textarea></div>
+
+  <button class="btn" type="submit">Add strain</button>
+</form>
+<script>
+  function toggleSampleSource() {
+    var val = document.getElementById('sample_source_type').value;
+    document.getElementById('sample_source_lab_field').style.display = (val === 'lab') ? '' : 'none';
+    document.getElementById('sample_source_ref_field').style.display = (val === 'online') ? '' : 'none';
+  }
+</script>
+
+</main>
+<footer>Microbial Digital Library. Your data is stored on the computer or server that runs this installation, not with the software's authors.
+  &middot; <a href="../about.html">About</a> &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span></footer>
+<!-- Shared typeahead suggestions for any media/conditions field (plate
+     uploads, per-plate edits) -- plain <datalist>s so these stay suggestions,
+     never a restriction: any free text can still be typed. -->
+<datalist id="media-suggestions">
+  <option value="YPD agar"><option value="WLN agar"><option value="MRS agar">
+  <option value="Lin's agar"><option value="Wallerstein agar"><option value="Malt extract agar">
+  <option value="Hsu's agar"><option value="SMM agar"><option value="Nutrient agar">
+</datalist>
+<datalist id="atmosphere-suggestions">
+  <option value="aerobic"><option value="anaerobic"><option value="microaerophilic">
+  <option value="5% CO2"><option value="anaerobic jar">
+</datalist>
+<script src="../static/calendar-picker.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('form').forEach(function (f) {
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+    f.querySelectorAll('input,select,textarea,button').forEach(function (el) {
+      el.disabled = true; el.title = 'This copy is for looking around; nothing can be saved.';
+    });
+  });
+});
+</script></body>
+</html>

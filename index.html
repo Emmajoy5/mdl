@@ -1,444 +1,426 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Microbial Digital Library</title>
-<link rel="manifest" href="#" data-gone="/manifest.json">
-<link rel="icon" href="static/icon-32.png">
-<link rel="apple-touch-icon" href="static/icon-192.png">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="A free, open-source culture collection manager for brewing and applied microbiology labs. Freezer positions, revival dates, plate photos and 3D plate views, on your own computer.">
+<meta property="og:title" content="Microbial Digital Library">
+<meta property="og:description" content="Know where every strain is and when it is due. Free, open-source culture collection manager that runs on your own computer.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://emmajoy5.github.io/MDL/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="assets/fonts/source-serif-4-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root {
-    --bg:#ffffff; --card:#f6f8fb; --line:#dfe5ee; --text:#172033;
-    --muted:#5b6679; --accent:#0e7490; --accent-dim:#0e7490;
-    --good:#15803d; --warn:#b45309; --bad:#dc2626;
-  }
-  * { box-sizing:border-box; }
-  html, body { height:100%; }
-  body {
-    margin:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    line-height:1.5;
-  }
-  a { color:var(--accent); text-decoration:none; }
-  a:hover { text-decoration:underline; }
+@font-face{font-family:"Source Serif 4";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/source-serif-4-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/source-serif-4-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/source-serif-4-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/source-sans-3-latin-600-normal.woff2) format("woff2")}
 
-  nav { display:flex; align-items:center; gap:18px; padding:12px 24px; border-bottom:1px solid var(--line);
-        position:sticky; top:0; background:rgba(255,255,255,.92); backdrop-filter:blur(6px); z-index:10; flex-wrap:wrap; }
-  nav .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; color:var(--text); }
-  nav .brand img { height:30px; width:auto; display:block; }
-  nav .links { display:flex; gap:16px; margin-left:auto; flex-wrap:wrap; font-size:14px; }
-  nav .links a { color:var(--muted); }
-  nav .links a:hover { color:var(--text); }
+:root{
+  --frost:#f5f8fa; --paper:#ffffff; --ink:#14212b; --soft:#4b5b68; --line:#d8e1e6;
+  --teal:#0e7490; --teal-deep:#0b5c73; --agar:#a8541a; --night:#0a0e17; --night-2:#1d2a40;
+  --ok:#2f7d4f; --soon:#b97a00; --late:#c23b30;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;height:auto;display:block}
+a{color:var(--teal-deep);text-underline-offset:3px}
+a:hover{color:var(--agar)}
+:focus-visible{outline:3px solid var(--agar);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.12;letter-spacing:-.012em;margin:0}
+h1{font-size:clamp(2.4rem,5.4vw,4rem)}
+h2{font-size:clamp(1.8rem,3.4vw,2.5rem)}
+h3{font-size:1.45rem;font-weight:600}
+p{margin:0 0 1em;max-width:62ch}
+.soft{color:var(--soft)}
 
-  main { max-width:1200px; margin:0 auto; padding:24px; }
+/* header */
+header.site{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;align-items:center;gap:24px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--ink);text-decoration:none}
+.brand img{height:34px;width:auto}
+header.site nav{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap;font-size:.98rem}
+header.site nav a{color:var(--soft);text-decoration:none;padding:6px 0}
+header.site nav a:hover{color:var(--ink);text-decoration:underline}
 
-  .flash { background:#ecfdf3; border:1px solid var(--good); color:#14532d; border-radius:10px;
-           padding:10px 16px; margin:0 0 18px; font-size:14px; }
+/* hero */
+.hero{padding:64px 0 72px;background:linear-gradient(180deg,var(--frost),var(--paper))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.hero .lead{font-size:1.25rem;color:var(--soft);margin:22px 0 30px;max-width:46ch}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 22px;border-radius:8px;font-weight:600;text-decoration:none;font-size:1rem;border:1.5px solid var(--teal);transition:background .15s,color .15s}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-deep);color:#fff}
+.btn.ghost{color:var(--teal-deep);background:transparent}
+.btn.ghost:hover{background:var(--teal);color:#fff}
 
-  h1 { font-size:26px; margin:0 0 6px; }
-  h2 { font-size:19px; margin:28px 0 10px; }
-  .muted { color:var(--muted); }
-  .small { font-size:12.5px; }
+/* freezer box */
+.fbox{background:#e9f0f3;border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px}
+.fbox .grid{display:grid;grid-template-columns:22px repeat(6,1fr);gap:8px;align-items:center}
+.fbox .ax{font-size:.78rem;color:var(--soft);text-align:center}
+.vial{aspect-ratio:1;width:100%;border-radius:50%;border:2px solid #b8c7cf;background:#f7fafb;padding:0;cursor:pointer;position:relative;display:block}
+.vial.empty{cursor:default;border-style:dashed;border-color:#c9d6dc;background:transparent}
+.vial .cap{position:absolute;inset:22%;border-radius:50%}
+.vial.ok .cap{background:var(--ok)} .vial.soon .cap{background:var(--soon)} .vial.late .cap{background:var(--late)}
+.vial[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.vial:not(.empty):hover{border-color:var(--ink)}
+.tube-label{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:132px}
+.tube-label .nm{font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.2rem;line-height:1.25}
+.tube-label dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:.95rem}
+.tube-label dt{color:var(--soft)} .tube-label dd{margin:0}
+.badge{display:inline-block;font-size:.85rem;font-weight:600;padding:1px 10px;border-radius:999px}
+.badge.ok{background:#e1f1e8;color:var(--ok)} .badge.soon{background:#faedcc;color:#8a5a00} .badge.late{background:#f8dcd9;color:var(--late)}
+.fbox .cap-note{margin:12px 2px 0;font-size:.88rem;color:var(--soft);max-width:none}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin:12px 2px 0;font-size:.85rem;color:var(--soft)}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 
-  .btn { display:inline-block; background:var(--accent-dim); color:#fff; border:none; border-radius:8px;
-         padding:9px 16px; font-size:14px; cursor:pointer; text-decoration:none; }
-  .btn:hover { background:#155e75; text-decoration:none; }
-  .btn.secondary { background:transparent; border:1px solid var(--line); color:var(--text); }
-  .btn.secondary:hover { border-color:var(--accent); }
-  .btn.danger { background:transparent; border:1px solid var(--bad); color:var(--bad); }
-  .btn.danger:hover { background:rgba(220,38,38,.08); }
-  .btn.small { padding:5px 11px; font-size:12.5px; }
+/* sections */
+section{padding:84px 0}
+section.tint{background:var(--frost)}
+.sec-head{margin-bottom:40px}
+.sec-head p{font-size:1.15rem;color:var(--soft);margin-top:14px}
 
-  input, select, textarea { background:#fff; color-scheme:light; border:1px solid #cbd3e0; color:var(--text);
-                  border-radius:8px; padding:9px 12px; font-size:14px; font-family:inherit; }
-  textarea { width:100%; resize:vertical; }
-  label { display:block; font-size:12.5px; color:var(--muted); margin:0 0 4px; }
-  .field { margin-bottom:14px; }
-  .field-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+/* tour */
+#tour{background:var(--night);color:#e6ebf5;background-image:radial-gradient(900px 500px at 15% 0%,var(--night-2),transparent 70%)}
+#tour h2{color:#fff}
+#tour .grid{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:48px;align-items:center}
+#tour p{color:#aab6c9}
+.chapters{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:2px}
+.chapters button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;gap:16px;padding:10px 12px;border-radius:8px;color:#d4dcec;font-size:1.02rem}
+.chapters button:hover{background:rgba(255,255,255,.07);color:#fff}
+.chapters button:focus-visible{outline:3px solid #f0b46a}
+.chapters .t{font-variant-numeric:tabular-nums;color:#7fd0e8;min-width:2.6em}
+.vwrap{border-radius:14px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+video{width:100%;aspect-ratio:16/9;background:#000}
 
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+/* features */
+.feat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center;padding:34px 0}
+.feat.flip{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.feat.flip .txt{order:2}
+.feat h3{margin-bottom:12px}
+.feat ul{margin:12px 0 0;padding-left:1.1em;color:var(--soft);max-width:56ch}
+.feat li{margin:4px 0}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 30px rgba(20,33,43,.08)}
+.shot.dark{border-color:#1d2a40}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shot figcaption{font-size:.85rem;color:var(--soft);padding:8px 12px;border-top:1px solid var(--line);background:#fff}
+figure{margin:0}
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 56px;margin-top:30px}
+.more h3{font-size:1.2rem;margin-bottom:6px}
+.more p{color:var(--soft);margin:0}
 
-  table { width:100%; border-collapse:collapse; font-size:13.5px; }
-  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
-  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+/* tested */
+table.tested{width:100%;border-collapse:collapse;font-size:1.02rem}
+table.tested th,table.tested td{text-align:left;vertical-align:top;padding:14px 16px;border-top:1px solid var(--line)}
+table.tested tr:last-child td,table.tested tr:last-child th{border-bottom:1px solid var(--line)}
+table.tested th{width:26%;font-weight:600;font-family:var(--serif);font-size:1.08rem}
+.note{margin-top:22px;padding:16px 20px;border-left:4px solid var(--agar);background:#fbf3ec;max-width:78ch;border-radius:0 8px 8px 0}
 
-  .badge { font-size:11px; font-weight:600; border-radius:6px; padding:2px 8px; display:inline-block; }
-  .b-good { background:rgba(21,128,61,.12); color:var(--good); }
-  .b-warn { background:rgba(245,158,11,.18); color:var(--warn); }
-  .b-bad  { background:rgba(220,38,38,.12); color:var(--bad); }
-  .b-muted{ background:#e9edf4; color:#5b6679; }
+/* privacy */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.two h3{margin-bottom:10px}
 
-  .tag { display:inline-block; background:#e9edf4; color:#3f4a5e; border-radius:6px; padding:2px 9px; font-size:12px; margin:2px 4px 0 0; }
+/* faq */
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:16px 36px 16px 0;font-family:var(--serif);font-weight:600;font-size:1.2rem;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:1.5rem;font-weight:400;color:var(--teal)}
+details[open] summary::after{content:"\2212"}
+details p{padding-bottom:12px;color:var(--soft)}
 
-  footer { max-width:1200px; margin:40px auto 30px; padding:0 24px; color:var(--muted); font-size:12px; }
+footer{background:var(--night);color:#aab6c9;padding:48px 0;font-size:.95rem}
+footer a{color:#7fd0e8}
+footer .wrap{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+footer p{margin:0 0 6px;max-width:60ch}
+[hidden]{display:none!important}
 
-  /* Hero + tile grid (landing page) */
-  .hero { display:flex; align-items:center; gap:36px; padding:36px 0 30px; flex-wrap:wrap; }
-  .hero img.hero-logo { width:140px; height:auto; flex-shrink:0; }
-  .hero h1 { font-size:clamp(26px,4vw,38px); margin:0 0 10px; }
-  .hero p { color:var(--muted); font-size:15.5px; max-width:56ch; margin:0; }
-  .stat-row { display:flex; gap:28px; margin-top:22px; flex-wrap:wrap; }
-  .stat b { display:block; font-size:26px; color:var(--accent); }
-  .stat span { color:var(--muted); font-size:12.5px; }
-
-  .tile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:22px 0; }
-  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:block; color:var(--text); }
-  .tile:hover { border-color:var(--accent); text-decoration:none; }
-  .tile .tile-icon { font-size:26px; margin-bottom:10px; display:block; }
-  .tile h3 { margin:0 0 6px; font-size:15.5px; }
-  .tile p { margin:0; color:var(--muted); font-size:13px; }
-
-  /* On a phone the four things people do standing at the bench sit in a bar at
-     the bottom of the screen, within reach of a thumb, instead of inside a nav
-     that has to be scrolled to. The full navigation stays above, unchanged. */
-  .thumbbar { display:none; }
-  @media (max-width:640px) {
-    nav .links { width:100%; justify-content:flex-start; margin-left:0; }
-    .thumbbar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40;
-                background:var(--card); border-top:1px solid var(--line);
-                padding-bottom:env(safe-area-inset-bottom, 0px); }
-    .thumbbar a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
-                  padding:9px 4px 7px; font-size:11px; color:var(--muted); text-align:center;
-                  min-width:0; }
-    .thumbbar a:hover, .thumbbar a:focus { text-decoration:none; }
-    .thumbbar a.on { color:var(--accent); }
-    .thumbbar svg { width:21px; height:21px; }
-    /* room for the bar, so nothing at the end of a page hides behind it */
-    body { padding-bottom:62px; }
-  }
-
-  /* Calendar date-picker (static/calendar-picker.js) -- every date field in
-     the app auto-enhances via input.date-input, instead of the browser's
-     own date popup (which can ignore the app theme on some platforms). */
-  .cal-field { position:relative; display:block; }
-  .cal-field input.date-input { width:100%; padding-right:32px; }
-  .cal-icon { position:absolute; right:9px; top:50%; transform:translateY(-50%);
-              pointer-events:none; font-size:13px; opacity:.75; }
-  .cal-popup { background:var(--card); border:1px solid var(--line); border-radius:10px;
-               padding:10px; box-shadow:0 10px 28px rgba(23,32,51,.18); z-index:1000;
-               width:236px; font-size:13px; }
-  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .cal-label { font-weight:600; font-size:13px; }
-  .cal-nav { background:transparent; border:1px solid var(--line); color:var(--text);
-             border-radius:6px; width:26px; height:26px; cursor:pointer; font-size:15px;
-             line-height:1; padding:0; }
-  .cal-nav:hover { border-color:var(--accent); color:var(--accent); }
-  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
-  .cal-dow { text-align:center; color:var(--muted); font-size:10.5px; padding:4px 0; }
-  .cal-day { background:transparent; border:none; color:var(--text); border-radius:6px;
-             padding:6px 0; cursor:pointer; font-size:12.5px; }
-  .cal-day:hover { background:rgba(14,116,144,.12); }
-  .cal-today { box-shadow:inset 0 0 0 1px var(--accent); }
-  .cal-selected { background:var(--accent-dim); color:#fff; }
-  .cal-footer { display:flex; justify-content:space-between; margin-top:8px; padding-top:8px;
-                border-top:1px solid var(--line); }
-  .cal-link { background:transparent; border:none; color:var(--accent); cursor:pointer;
-              font-size:12px; padding:2px 4px; }
-  .cal-link:hover { text-decoration:underline; }
+@media (max-width:900px){
+  .hero .wrap,#tour .grid,.feat,.feat.flip,.two{grid-template-columns:1fr;gap:34px}
+  .feat.flip .txt{order:0}
+  .more{grid-template-columns:1fr}
+  section{padding:60px 0}
+  .hero{padding:40px 0 48px}
+  table.tested th{width:auto;display:block;border-bottom:0;padding-bottom:0}
+  table.tested td{display:block;border-top:0;padding-top:4px}
+}
+@media (max-width:520px){
+  body{font-size:17px}
+  header.site nav{gap:14px;font-size:.92rem}
+  .fbox{padding:14px}
+  .fbox .grid{gap:5px;grid-template-columns:16px repeat(6,1fr)}
+  .pair{grid-template-columns:1fr}
+}
 </style>
 </head>
-<body><div style="background:#1f3a5f;color:#fff;padding:9px 16px;font-size:14px;text-align:center;">
-  A saved copy of a working installation, taken on 12 December 2026, for looking around.
-  Dates on these pages are as they stood that day, and nothing here can be changed or saved.
-  <a href="https://github.com/Emmajoy5/mdl" style="color:#cfe3ff;">Get the software</a> to run your own.
-</div>
+<body>
 
-<nav>
-  <a class="brand" href="index.html">
-    <img src="static/logo-sm.png" alt="Microbial Digital Library logo">
-    Microbial Digital Library
-  </a>
-  <div class="links">
-    
-    <a href="catalog.html">Catalog</a>
-    <a href="species/new.html">Add strain</a>
-    <a href="storage.html">Storage</a>
-    <a href="upload.html">Upload photo</a>
-    <a href="connect.html">Connect on phone</a>
-    
-    <span style="color:#9aa3ad;" title="Not in this saved copy">Export data</span>
-    <a href="admin.html">Admin</a>
-    
-    <span style="color:#9aa3ad;" title="Not in this saved copy">Feedback</span>
-    <a href="about.html">About</a>
-    <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span>
-    
-    <span class="muted small">Demo Brewery Lab &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">demo</span> (admin)</span>
-    <span style="color:#9aa3ad;" title="Not in this saved copy">Log out</span>
-    
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.png" alt="">Microbial Digital Library</a>
+    <nav aria-label="Page sections">
+      <a href="#tour">Tour</a><a href="#features">Features</a><a href="#tested">Tested</a><a href="#privacy">Privacy</a><a href="#faq">Questions</a>
+    </nav>
   </div>
-</nav>
+</header>
 
-
-<div class="thumbbar" role="navigation" aria-label="Quick actions">
-  <a href="index.html" class="on">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
-    Home</a>
-  <a href="catalog.html" class="">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    Search</a>
-  <a href="species/new.html" class="">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-    Add</a>
-  <a href="upload.html" class="">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-    Photo</a>
-  <a href="storage.html" class="">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
-    Storage</a>
-</div>
-
-<main>
-  
-    
-  
-  
-
-
-<style>
-  .home-hero { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:20px;
-               padding:38px 40px 32px; margin:8px 0 26px;
-               background:
-                 radial-gradient(900px 320px at 12% -10%, rgba(14,116,144,.13), transparent 60%),
-                 radial-gradient(700px 300px at 100% 110%, rgba(21,128,61,.09), transparent 60%),
-                 linear-gradient(180deg, #f3f8fb 0%, #ffffff 100%); }
-  .home-hero .top { display:flex; align-items:center; gap:30px; flex-wrap:wrap; }
-  .home-hero .logo { width:112px; height:112px; border-radius:24px; background:#fff; padding:10px; flex-shrink:0;
-                     border:1px solid var(--line); box-shadow:0 8px 24px rgba(23,32,51,.10); object-fit:contain; }
-  .home-hero .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 8px; }
-  .home-hero h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.12; margin:0 0 12px; letter-spacing:-.01em; }
-  .home-hero .lead { color:#4a5568; font-size:16.5px; max-width:58ch; margin:0 0 20px; }
-  /* What wants doing today, before the description of what the tool is. Somebody
-     who opens this every morning needs the first, not the second. */
-  .home-hero .today { font-size:17px; line-height:1.5; max-width:62ch; margin:0 0 14px;
-                      color:var(--text); font-weight:600; }
-  .home-hero .today .day { color:var(--muted); font-weight:400; }
-  .home-hero .today .detail { display:block; margin-top:3px; font-weight:400; font-size:15px; color:#4a5568; }
-  .home-hero .today.urgent { border-left:3px solid var(--bad); padding-left:12px; }
-  .home-hero .cta { display:flex; gap:10px; flex-wrap:wrap; }
-  .home-hero .cta .btn { padding:11px 20px; font-size:14.5px; border-radius:10px; }
-  .home-hero .cta .btn.primary { background:var(--accent); color:#fff; font-weight:600; }
-  .home-hero .cta .btn.primary:hover { background:#155e75; }
-
-  .stat-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); margin-top:30px;
-                border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden; }
-  .stat-strip .s { padding:16px 20px; border-left:1px solid var(--line); }
-  .stat-strip .s:first-child { border-left:none; }
-  .stat-strip b { display:block; font-size:28px; line-height:1.1; color:var(--text); font-variant-numeric:tabular-nums; }
-  .stat-strip span { display:block; margin-top:4px; font-size:12px; color:var(--muted); letter-spacing:.02em; }
-
-  .sec-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:30px 0 12px; }
-  .sec-head h2 { margin:0; font-size:18px; }
-  .sec-head a { font-size:13px; }
-
-  .actions { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
-  .action { display:flex; gap:14px; align-items:flex-start; background:var(--card); border:1px solid var(--line);
-            border-radius:14px; padding:16px 18px; color:var(--text); transition:transform .15s, border-color .15s, background .15s; }
-  .action:hover { border-color:var(--accent); background:#fff; box-shadow:0 6px 18px rgba(23,32,51,.08); transform:translateY(-2px); text-decoration:none; }
-  .action .ico-wrap { flex-shrink:0; width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center;
-                      background:rgba(14,116,144,.10); color:var(--accent); }
-  .action h3 { margin:1px 0 4px; font-size:15px; }
-  .action p { margin:0; font-size:13px; color:var(--muted); line-height:1.45; }
-
-  .due-card { padding:6px 8px; }
-  .legend { margin:-4px 0 10px; }
-  .recent { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
-  .recent a { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; color:var(--text); }
-  .recent a:hover { border-color:var(--accent); text-decoration:none; }
-  .recent .nm { font-weight:600; font-size:14.5px; font-style:italic; }
-  .recent .mt { margin-top:6px; font-size:12.5px; color:var(--muted); }
-
-  @media (max-width:640px) {
-    .home-hero { padding:26px 20px 22px; border-radius:16px; }
-    .home-hero .logo { width:84px; height:84px; border-radius:18px; }
-    .stat-strip .s { padding:12px 14px; }
-  }
-</style>
-
-<section class="home-hero">
-  <div class="top">
-    <img class="logo" src="static/logo-sm.png" alt="Microbial Digital Library logo">
-    <div style="flex:1;min-width:260px;">
-      <p class="eyebrow">Culture collection manager</p>
-      <h1>Every strain, where it is and when it is due.</h1>
-      
-      <p class="today urgent">
-        <span class="day">Saturday 12 December.</span> 1 strain is due today or overdue, and 1 more due within five days.
-        <span class="detail">Overdue: Bacillus subtilis ATCC 6633.</span>
-      </p>
-      
-      <p class="lead">Keep your freezer library and validation panel in one searchable place, with storage positions,
-        revival dates, plate photographs and 3D colony models.</p>
-      <div class="cta">
-        <a class="btn primary" href="catalog.html">Browse the catalog</a>
-        <a class="btn secondary" href="species/new.html">Add a strain</a>
+<main id="top">
+<section class="hero" aria-labelledby="h-hero" style="padding-top:64px">
+  <div class="wrap">
+    <div>
+      <h1 id="h-hero">Know where every strain is and when it is due.</h1>
+      <p class="lead">Microbial Digital Library keeps a brewing lab's working culture collection in one searchable place: freezer positions, revival dates, plate photographs and 3D plate views. It is free, open source and runs on your own computer.</p>
+      <div class="btns">
+        <a class="btn primary" href="demo/">Click through the demo</a>
+        <a class="btn ghost" href="#tour">Watch the 80 second tour</a>
+        <a class="btn ghost" href="#features">See what it does</a>
+        <a class="btn ghost" id="cta-contact" href="#" hidden>Get in touch</a>
       </div>
     </div>
-  </div>
-  <div class="stat-strip">
-    <div class="s"><b>7</b><span>strains catalogued</span></div>
-    <div class="s"><b>6</b><span>in the library</span></div>
-    <div class="s"><b>1</b><span>validation / QC</span></div>
-    <div class="s"><b>3</b><span>plate images</span></div>
-    <div class="s"><b>9</b><span>3D models</span></div>
+
+    <div class="fbox" aria-label="Example freezer box">
+      <div class="grid" id="boxgrid" role="group" aria-label="Freezer box, 6 by 6 positions. Choose a vial to see its record."></div>
+      <div class="tube-label" id="tube" aria-live="polite"></div>
+      <div class="key"><span><i style="background:var(--ok)"></i>not due</span><span><i style="background:var(--soon)"></i>due within 5 days</span><span><i style="background:var(--late)"></i>due today or overdue</span></div>
+      <p class="cap-note">Example strains. Select a vial to see its record.</p>
+    </div>
   </div>
 </section>
 
+<section id="tour" aria-labelledby="h-tour">
+  <div class="wrap grid">
+    <div>
+      <h2 id="h-tour">The whole tool in 80 seconds</h2>
+      <p style="margin-top:16px">Captions carry the story, so it works with the sound off. Jump to any part:</p>
+      <ul class="chapters" id="chapters">
+        <li><button data-t="9"><span class="t">0:09</span>See what needs reviving today</button></li>
+        <li><button data-t="15"><span class="t">0:15</span>Log a revival check</button></li>
+        <li><button data-t="26"><span class="t">0:26</span>Add a strain with its freezer position</button></li>
+        <li><button data-t="42"><span class="t">0:42</span>Keep plate photos with their conditions</button></li>
+        <li><button data-t="47"><span class="t">0:47</span>Turn the 3D plate</button></li>
+        <li><button data-t="53"><span class="t">0:53</span>Print QR labels</button></li>
+        <li><button data-t="57"><span class="t">0:57</span>Open it on a phone</button></li>
+        <li><button data-t="62"><span class="t">1:02</span>Search and the storage map</button></li>
+        <li><button data-t="70"><span class="t">1:10</span>Import a spreadsheet, export everything</button></li>
+      </ul>
+    </div>
+    <div class="vwrap">
+      <video id="tourvid" controls preload="metadata" poster="assets/tour-poster.jpg" playsinline>
+        <source src="assets/tour.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="assets/tour.mp4">Download the tour</a>.
+      </video>
+    </div>
+  </div>
+</section>
 
+<section id="features" aria-labelledby="h-feat">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="h-feat">What it does for a working lab</h2>
+      <p>Built around the questions a bench scientist actually asks: where is it, is it still good, and what did we do to it last.</p>
+    </div>
 
+    <div class="feat">
+      <div class="txt">
+        <h3>Every vial has an address</h3>
+        <p class="soft">Freezer and box are required for every new strain, with rack and position optional. The storage map lists each box, warns when two vials claim the same spot, and lists strains that still have no location.</p>
+      </div>
+      <figure class="shot"><img src="assets/shot-storage.webp" alt="Storage map listing strains by freezer, box and position" loading="lazy" width="1200" height="768"></figure>
+    </div>
 
-<div class="sec-head"><h2>Strains needing revival <span class="badge b-warn">2</span></h2></div>
-<p class="muted small legend">
-  <span class="badge b-good">green</span> not due &middot;
-  <span class="badge b-warn">amber</span> due within 5 days &middot;
-  <span class="badge b-bad">red</span> due today or overdue
-</p>
-<div class="card due-card">
-  <table>
-    <tr><th>Strain</th><th>Status</th><th>Due</th><th>Last revival</th><th>Added by</th><th></th></tr>
-    
-    <tr>
-      <td><a href="species/MDL-BACSUB-007.html">Bacillus subtilis ATCC 6633</a></td>
-      <td><span class="badge b-bad">overdue by 23 days</span></td>
-      <td>2026-11-19</td>
-      <td>2026-08-21</td>
-      <td>Lab import</td>
-      <td><a class="btn small secondary" href="species/MDL-BACSUB-007.html">Log check</a></td>
-    </tr>
-    
-    <tr>
-      <td><a href="species/MDL-BRESPP-003.html">Brettanomyces spp. (e.g. B. bruxellensis)</a></td>
-      <td><span class="badge b-warn">due in 4 days</span></td>
-      <td>2026-12-16</td>
-      <td>2026-06-19</td>
-      <td>Lab import</td>
-      <td><a class="btn small secondary" href="species/MDL-BRESPP-003.html">Log check</a></td>
-    </tr>
-    
-  </table>
-</div>
+    <div class="feat flip">
+      <div class="txt">
+        <h3>Revival dates that warn you early</h3>
+        <p class="soft">Set a revival interval and the landing page lists strains that are due or overdue, with an amber warning five days ahead. Each check is dated and carries the name of the person who logged it. A failed revival keeps the strain in red until a successful check is recorded.</p>
+      </div>
+      <figure class="shot"><img src="assets/shot-home.webp" alt="Landing page with strains needing revival highlighted" loading="lazy" width="1200" height="806"></figure>
+    </div>
 
+    <div class="feat">
+      <div class="txt">
+        <h3>See the plate in 3D</h3>
+        <p class="soft">Every strain gets a plate built from its record, with colonies at their typical size and shape: smooth domes, bead-like heaps or branching arms. Upload a photograph of your own plate and it becomes a detailed relief of that exact dish, with each colony raised from the agar and the agar keeping its colour from the photo.</p>
+        <p class="soft">Turn it, zoom in, switch between a dark and a white background, or download it as an STL file for 3D printing. The printed plate matches the one on screen.</p>
+      </div>
+      <div class="pair">
+        <figure class="shot dark"><img src="assets/3d-colony.webp" alt="3D plate of Bacillus subtilis built from its record, with rosette colonies on amber agar" loading="lazy" width="1080" height="780"><figcaption><i>Bacillus subtilis</i>, built from its record</figcaption></figure>
+        <figure class="shot"><img src="assets/3d-photo.webp" alt="3D relief of a wrinkled Bacillus subtilis plate built from a photograph" loading="lazy" width="1080" height="780"><figcaption>The same strain, built from a plate photo</figcaption></figure>
+      </div>
+    </div>
 
-<div class="sec-head"><h2>What would you like to do?</h2></div>
-<div class="actions">
-  <a class="action" href="catalog.html">
-    <span class="ico-wrap">
-<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
-  
-</svg>
-</span>
-    <div><h3>Browse the catalog</h3><p>Search and filter the freezer library and the validation panel.</p></div>
-  </a>
-  <a class="action" href="species/new.html">
-    <span class="ico-wrap">
-<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
-  
-</svg>
-</span>
-    <div><h3>Add a strain</h3><p>Register a strain with its names, storage position and brewing details.</p></div>
-  </a>
-  <a class="action" href="storage.html">
-    <span class="ico-wrap">
-<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>
-  
-</svg>
-</span>
-    <div><h3>See the storage map</h3><p>Find which freezer and box holds each strain.</p></div>
-  </a>
-  <a class="action" href="upload.html">
-    <span class="ico-wrap">
-<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>
-  
-</svg>
-</span>
-    <div><h3>Upload a plate photo</h3><p>Log a plate with its medium and conditions, then build a 3D colony model when you want one.</p></div>
-  </a>
-  <a class="action" href="connect.html">
-    <span class="ico-wrap">
-<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>
-  
-</svg>
-</span>
-    <div><h3>Connect on your phone</h3><p>Scan a QR code to open the same live library on your own device, with no install.</p></div>
-  </a>
-  <span style="color:#9aa3ad;" title="Not in this saved copy">
-    <span class="ico-wrap">
-<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>
-  
-</svg>
-</span>
-    <div><h3>Export the data</h3><p>One click gives a ZIP of plain CSV files with all your data.</p></div>
-  </span>
-  <span style="color:#9aa3ad;" title="Not in this saved copy">
-    <span class="ico-wrap">
-<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 15h6"/>
-  
-</svg>
-</span>
-    <div><h3>Feedback and evaluation</h3><p>Two quick questions, plus an optional questionnaire that supports research on the tool.</p></div>
-  </span>
-</div>
+    <div class="feat flip">
+      <div class="txt">
+        <h3>Bring your spreadsheet</h3>
+        <p class="soft">Upload an Excel or CSV list with your own column names. You see a preview first, rows with problems are listed by row number, and strains already in the catalogue are flagged so nothing is added twice.</p>
+      </div>
+      <figure class="shot"><img src="assets/shot-import.webp" alt="Import preview showing matched columns and rows ready to import" loading="lazy" width="1200" height="937"></figure>
+    </div>
 
+    <div class="more">
+      <div><h3>QR labels for vials</h3><p>Print labels with a QR code that opens the strain's record on any phone, plus its ID, name and storage position.</p></div>
+      <div><h3>Works on phones and tablets</h3><p>Scan a code on the Connect page and use the same live library on your own device. No app store, nothing to install.</p></div>
+      <div><h3>One lab, one installation</h3><p>Each lab runs its own copy on its own computer or server. New colleagues ask to join with the lab's code, and a lab admin approves them.</p></div>
+      <div><h3>Your data, always exportable</h3><p>A lab administrator can download a ZIP of plain CSV files with everything in the lab's catalogue.</p></div>
+    </div>
+  </div>
+</section>
 
-<div class="sec-head"><h2>Recently added</h2><a href="catalog.html">View all &rarr;</a></div>
-<div class="recent">
-  
-  <a href="species/MDL-BACSUB-007.html">
-    <div class="nm">Bacillus subtilis ATCC 6633</div>
-    <div class="mt">MDL-BACSUB-007 &middot; validation</div>
-  </a>
-  
-  <a href="species/MDL-ACESPP-006.html">
-    <div class="nm">Acetobacter spp. (e.g. A. aceti)</div>
-    <div class="mt">MDL-ACESPP-006 &middot; library</div>
-  </a>
-  
-  <a href="species/MDL-PEDDAM-005.html">
-    <div class="nm">Pediococcus damnosus</div>
-    <div class="mt">MDL-PEDDAM-005 &middot; library</div>
-  </a>
-  
-  <a href="species/MDL-LEVBRE-004.html">
-    <div class="nm">Levilactobacillus brevis</div>
-    <div class="mt">MDL-LEVBRE-004 &middot; library</div>
-  </a>
-  
-</div>
+<section id="tested" class="tint" aria-labelledby="h-tested">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="h-tested">What has been tested</h2>
+      <p>Results from the project's own test suite, which runs on Linux, Windows and macOS.</p>
+    </div>
+    <table class="tested">
+      <tbody>
+        <tr><th scope="row">Automated checks</th><td>591 checks pass on a clean installation of version 4.7.0, run automatically on every change.</td></tr>
+        <tr><th scope="row">Accounts</th><td>Only accounts a lab admin has created or approved can sign in. First-time setup needs a one-time code from the server, so nobody else on the network can claim the lab.</td></tr>
+        <tr><th scope="row">Spreadsheet import</th><td>A 5,000-row file imported in about one second, with row-level error and duplicate reports.</td></tr>
+        <tr><th scope="row">Large catalogue</th><td>A catalogue of 5,000 strains listed in about 0.25 seconds.</td></tr>
+        <tr><th scope="row">Revival dates</th><td>Green, amber and red status were checked for not due, due within five days, due today and overdue, and for a failed revival or a strain with no start date.</td></tr>
+        <tr><th scope="row">Upgrades</th><td>Databases from five earlier releases upgraded automatically, and exported catalogues imported again without errors.</td></tr>
+        <tr><th scope="row">Plate photographs</th><td>Colony reading picks out small colonies on a counting grid, translucent colonies and wrinkled growth, and leaves grid lines, marker writing and printed labels out of the count. It was checked on real plates, including one held in a gloved hand. If the background is uneven the page says so, and you can mark a patch of bare agar yourself.</td></tr>
+        <tr><th scope="row">Record history</th><td>Entries are voided with a reason instead of deleted, and every change is kept in an audit log.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Next steps are an independent security review and a study with working labs. Labs doing GLP or GMP work should check the tool against their own quality rules before relying on it.</p>
+  </div>
+</section>
 
+<section id="privacy" aria-labelledby="h-priv">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="h-priv">Your data stays with you</h2></div>
+    <div class="two">
+      <div>
+        <h3>Where it lives</h3>
+        <p class="soft">The library runs on a computer or server that you or your organisation control. Strain records, photographs and models are stored there, in one data folder that is easy to back up. The authors never receive your data, and the site you are reading has no sign-in and holds none.</p>
+        <p class="soft">Nothing needs an internet connection beyond your own network. Optional AI helpers are off unless the lab adds its own key.</p>
+      </div>
+      <div>
+        <h3>Who is responsible</h3>
+        <p class="soft">Whoever runs an installation is responsible for its security, backups and the people it gives access to. Anyone who can reach the server can open its files, so keep it where only trusted people have access. The software is shared under the MIT licence, as it is, without warranty.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
+<section id="faq" class="tint" aria-labelledby="h-faq">
+  <div class="wrap" style="max-width:860px">
+    <div class="sec-head"><h2 id="h-faq">Questions</h2></div>
+    <details><summary>Is it free?</summary><p>Yes. It is released under the MIT licence, so labs can use, change and share it at no charge. The code is on <a href="https://github.com/Emmajoy5/mdl">GitHub</a>, and every release is archived on <a href="https://doi.org/10.5281/zenodo.24631696">Zenodo</a> under a citable DOI.</p></details>
+    <details><summary>Can I try it now?</summary><p>Yes. <a href="demo/">Click through the demo</a>: a saved copy of a working installation with example strains, plate photographs and 3D colony models. Every screen is there and nothing needs installing. It is a copy, so nothing in it can be changed or saved; to add a strain of your own, <a href="https://github.com/Emmajoy5/mdl">install it</a> on your own computer, which takes a few minutes. <span data-needs="contactEmail" hidden>Write to us if your lab would like to be an early user.</span></p></details>
+    <details><summary>What does it run on?</summary><p>Python on Windows, Mac or Linux, with a web browser on any device on the same network. A Docker setup is included and is built by the automated tests on every change.</p></details>
+    <details><summary>Can several people use it?</summary><p>Yes. Each person has their own account, and everyone works on the same live catalogue from their own computer, tablet or phone. One installation holds one lab. A second lab sets up its own installation and keeps its data to itself.</p></details>
+    <details><summary>Is it suitable for regulated work?</summary><p>Every entry is dated and tied to the account that made it. Nothing is deleted: entries are voided with a reason, and every change goes into an audit log. Electronic signatures and formal GLP or GMP validation are not part of this release, so check with your quality team before using it for regulated records.</p></details>
+    <details><summary>How do I cite it?</summary><p>A paper describing the tool is in preparation. Until it is published, please cite the software release:<br>Fajoyegbe, E. (2026). <em>Microbial Digital Library: an open, self-hosted system for managing microbial culture collections</em> (Version 4.7.2) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24631697">https://doi.org/10.5281/zenodo.24631697</a><br>To cite whichever version is current rather than this one, use <a href="https://doi.org/10.5281/zenodo.24631696">10.5281/zenodo.24631696</a>, which always resolves to the latest release.</p></details>
+  </div>
+</section>
 </main>
-<footer>Microbial Digital Library. Your data is stored on the computer or server that runs this installation, not with the software's authors.
-  &middot; <a href="about.html">About</a> &middot; <span style="color:#9aa3ad;" title="Not in this saved copy">Contact</span></footer>
-<!-- Shared typeahead suggestions for any media/conditions field (plate
-     uploads, per-plate edits) -- plain <datalist>s so these stay suggestions,
-     never a restriction: any free text can still be typed. -->
-<datalist id="media-suggestions">
-  <option value="YPD agar"><option value="WLN agar"><option value="MRS agar">
-  <option value="Lin's agar"><option value="Wallerstein agar"><option value="Malt extract agar">
-  <option value="Hsu's agar"><option value="SMM agar"><option value="Nutrient agar">
-</datalist>
-<datalist id="atmosphere-suggestions">
-  <option value="aerobic"><option value="anaerobic"><option value="microaerophilic">
-  <option value="5% CO2"><option value="anaerobic jar">
-</datalist>
-<script src="static/calendar-picker.js" defer></script>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><strong style="color:#fff;font-family:var(--serif);font-size:1.1rem">Microbial Digital Library</strong></p>
+      <p>Free, open-source culture collection manager. MIT licence, provided without warranty.</p>
+    </div>
+    <div>
+      <p data-needs="contactEmail" hidden>Contact: <a id="f-contact" href="#"></a></p>
+      <p data-needs="paperUrl" hidden><a id="f-paper" href="#">Read the paper</a></p>
+      <p data-needs="repoUrl" hidden><a id="f-repo" href="#">Get the code</a></p>
+      <p>Sister tool for research groups: <a href="https://emmajoy5.github.io/BenchStock/">BenchStock</a></p>
+    </div>
+  </div>
+</footer>
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('form').forEach(function (f) {
-    f.addEventListener('submit', function (e) { e.preventDefault(); });
-    f.querySelectorAll('input,select,textarea,button').forEach(function (el) {
-      el.disabled = true; el.title = 'This copy is for looking around; nothing can be saved.';
+/* Fill these in to show contact, paper and code links. Anything left empty stays hidden. */
+const SITE = {
+  contactEmail: "",   // e.g. "name@institution.ac.uk"
+  paperUrl: "",       // link to the published paper
+  repoUrl: "https://github.com/Emmajoy5/mdl"   // link to the public code repository
+};
+
+(function () {
+  /* optional links */
+  document.querySelectorAll("[data-needs]").forEach(function (el) {
+    if (SITE[el.dataset.needs]) el.hidden = false;
+  });
+  if (SITE.contactEmail) {
+    var m = "mailto:" + SITE.contactEmail;
+    var c = document.getElementById("cta-contact"); c.href = m; c.hidden = false;
+    var f = document.getElementById("f-contact"); f.href = m; f.textContent = SITE.contactEmail;
+  }
+  if (SITE.paperUrl) document.getElementById("f-paper").href = SITE.paperUrl;
+  if (SITE.repoUrl) document.getElementById("f-repo").href = SITE.repoUrl;
+
+  /* tour chapters */
+  var vid = document.getElementById("tourvid");
+  document.querySelectorAll("#chapters button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      vid.currentTime = parseFloat(b.dataset.t);
+      var p = vid.play(); if (p && p.catch) p.catch(function () {});
     });
   });
-});
-</script></body>
+
+  /* freezer box: columns 1-6, rows A-F; example strains with illustrative dates */
+  var strains = {
+    A1: ["Saccharomyces cerevisiae", "Ale-01", "Freezer 1 / Box 1 / A1", "2026-09-14", "ok", "Due in 41 days"],
+    A2: ["Saccharomyces cerevisiae", "Ale-02", "Freezer 1 / Box 1 / A2", "2026-09-14", "ok", "Due in 41 days"],
+    A5: ["Saccharomyces pastorianus", "Lager-01", "Freezer 1 / Box 1 / A5", "2026-08-30", "ok", "Due in 26 days"],
+    B2: ["Lactobacillus brevis", "LB-04", "Freezer 1 / Box 1 / B2", "2026-10-01", "soon", "Due in 4 days"],
+    B3: ["Pediococcus damnosus", "PD-05", "Freezer 1 / Box 1 / B3", "2026-10-01", "ok", "Due in 19 days"],
+    B6: ["Brettanomyces bruxellensis", "Brett-01", "Freezer 1 / Box 1 / B6", "2026-05-01", "late", "Overdue by 23 days"],
+    C1: ["Acetobacter aceti", "AA-06", "Freezer 1 / Box 1 / C1", "2026-09-20", "ok", "Due in 31 days"],
+    C4: ["Saccharomyces cerevisiae", "Wheat-01", "Freezer 1 / Box 1 / C4", "2026-09-02", "ok", "Due in 28 days"],
+    D2: ["Bacillus subtilis", "ATCC 6633", "Freezer 1 / Box 1 / D2", "2026-07-03", "late", "Overdue by 23 days"],
+    D5: ["Lactobacillus plantarum", "LP-04", "Freezer 1 / Box 1 / D5", "2026-09-18", "ok", "Due in 36 days"],
+    E1: ["Saccharomyces cerevisiae", "Stout-01", "Freezer 1 / Box 1 / E1", "2026-09-25", "ok", "Due in 46 days"],
+    E3: ["Hanseniaspora uvarum", "HU-01", "Freezer 1 / Box 1 / E3", "2026-09-25", "soon", "Due in 3 days"],
+    F4: ["Pediococcus damnosus", "Spoil-02", "Freezer 1 / Box 1 / F4", "2026-10-01", "ok", "Due in 19 days"],
+    F6: ["Saccharomyces pastorianus", "Lager-02", "Freezer 1 / Box 1 / F6", "2026-08-12", "ok", "Due in 12 days"]
+  };
+  var rows = "ABCDEF", grid = document.getElementById("boxgrid"), tube = document.getElementById("tube");
+  var corner = document.createElement("span"); grid.appendChild(corner);
+  for (var c = 1; c <= 6; c++) { var h = document.createElement("span"); h.className = "ax"; h.textContent = c; grid.appendChild(h); }
+  var buttons = {};
+  rows.split("").forEach(function (r) {
+    var l = document.createElement("span"); l.className = "ax"; l.textContent = r; grid.appendChild(l);
+    for (var c = 1; c <= 6; c++) {
+      var id = r + c, s = strains[id], el;
+      if (s) {
+        el = document.createElement("button"); el.type = "button";
+        el.className = "vial " + s[4]; el.setAttribute("aria-pressed", "false");
+        el.setAttribute("aria-label", id + ": " + s[0] + " " + s[1] + ", " + s[5]);
+        el.innerHTML = '<span class="cap"></span>';
+        el.addEventListener("click", (function (k) { return function () { show(k); }; })(id));
+        el.addEventListener("mouseenter", (function (k) { return function () { show(k); }; })(id));
+        buttons[id] = el;
+      } else { el = document.createElement("span"); el.className = "vial empty"; }
+      grid.appendChild(el);
+    }
+  });
+  function show(id) {
+    var s = strains[id];
+    Object.keys(buttons).forEach(function (k) { buttons[k].setAttribute("aria-pressed", k === id ? "true" : "false"); });
+    var label = { ok: "Not due", soon: "Due soon", late: "Overdue" }[s[4]];
+    tube.innerHTML = '<div class="nm"></div><dl><dt>Strain</dt><dd class="d1"></dd><dt>Position</dt><dd class="d2"></dd><dt>Last revival</dt><dd class="d3"></dd><dt>Status</dt><dd><span class="badge ' + s[4] + '"></span></dd></dl>';
+    tube.querySelector(".nm").textContent = s[0];
+    tube.querySelector(".d1").textContent = s[1];
+    tube.querySelector(".d2").textContent = s[2];
+    tube.querySelector(".d3").textContent = s[3];
+    tube.querySelector(".badge").textContent = s[5];
+  }
+  show("B6");
+})();
+</script>
+</body>
 </html>
